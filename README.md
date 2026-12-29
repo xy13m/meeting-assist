@@ -163,10 +163,16 @@ Options:
 | `--target CODE` | Translation target language. |
 | `--no-keyterms` | Do not derive keyterms from the context file. |
 
-Recognition is English-only by default. For a meeting where people also
-speak Mandarin, pass `--languages en,zh`: the recogniser then switches
-between the two, even inside one sentence. A single code forces a
-monolingual session, which is why the default is `en` alone. Whether a turn
+`--languages` steers the recogniser towards the languages you list; it does
+not block the others. The default is `en`. For a meeting in Korean pass
+`--languages ko`; for English mixed with Mandarin or Korean pass
+`--languages en,zh` or `--languages en,ko`. List only the languages you
+expect: AssemblyAI warns that with several codes, speech in one can be
+transcribed as another, especially accented speech. Its
+[language table](https://www.assemblyai.com/docs/streaming/multilingual-transcription)
+has the accepted codes. To translate into Korean, pass `--target ko`.
+
+Whether a turn
 skips translation is decided from its text: the recogniser's per-turn
 language label is stored but not trusted, because in testing it marked
 plain English turns as `zh`.
@@ -233,8 +239,9 @@ system audio only.
 
 ## Cost
 
-AssemblyAI bills connection time: about $0.52 per hour with speaker labels
-and keyterms at the time of writing. Translation with Claude Haiku is
+AssemblyAI bills connection time. At its December 2026 list prices that is
+$0.42 per hour with speaker labels, or $0.47 when a context file's heading
+is sent as a prompt; keyterms are included. Translation with Claude Haiku is
 roughly $0.3 to $0.6 per hour. Start the tool when the meeting starts and
 stop it when it ends.
 

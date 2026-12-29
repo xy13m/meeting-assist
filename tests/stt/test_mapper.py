@@ -124,7 +124,7 @@ def test_build_params():
     p = build_params(16000, ["Sentinel", "Alice"], "Q3 review")
     assert isinstance(p, StreamingParameters)
     assert p.sample_rate == 16000
-    assert p.speech_model == "universal-3-5-pro"
+    assert p.speech_model == "assemblyai-stt-3-7-realtime"
     assert p.speaker_labels is True
     assert p.format_turns is True
     assert p.language_codes == ["en"]
@@ -143,6 +143,11 @@ def test_build_params_multilingual_turns_on_language_detection():
     p = build_params(16000, [], "", languages=("en", "zh"))
     assert p.language_codes == ["en", "zh"]
     assert p.language_detection is True
+
+
+def test_build_params_passes_korean_through():
+    assert build_params(16000, [], "", languages=("ko",)).language_codes == ["ko"]
+    assert build_params(16000, [], "", languages=("en", "ko")).language_codes == ["en", "ko"]
 
 
 def test_fixed_speaker_and_order_offset_replace_recogniser_values():

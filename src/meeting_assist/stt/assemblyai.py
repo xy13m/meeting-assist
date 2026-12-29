@@ -36,13 +36,15 @@ def build_params(
     languages: tuple[str, ...] = DEFAULT_LANGUAGES,
     speaker_labels: bool = True,
 ) -> StreamingParameters:
-    """One language code forces a monolingual session. Two or more let the
-    model switch between them mid-sentence; language detection is turned on
-    so each turn reports which language it ended up in."""
+    """`languages` steers recognition towards the listed languages; it does
+    not rule the others out. With two or more, language detection is turned
+    on so each turn reports which language it ended up in."""
     return StreamingParameters(
         sample_rate=sample_rate,
-        speech_model=SpeechModel.universal_3_5_pro,
+        speech_model=SpeechModel.assemblyai_stt_3_7_realtime,
         speaker_labels=speaker_labels,
+        # The SDK default, spelled out because mypy misreads the field as required.
+        speaker_labels_revision_interval_ms=None,
         format_turns=True,
         language_codes=list(languages),
         language_detection=True if len(languages) > 1 else None,
