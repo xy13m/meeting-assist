@@ -22,11 +22,15 @@ needs_keys = pytest.mark.skipif(
 
 
 def make_speech_wav(
-    path: Path, text: str = "Hello everyone. Let's start with the Sentinel launch date."
+    path: Path,
+    text: str = "Hello everyone. Let's start with the Sentinel launch date.",
+    voice: str | None = None,
 ) -> None:
-    """Use macOS text-to-speech to build a short English WAV (16 kHz mono int16)."""
+    """Use macOS text-to-speech to build a short WAV (16 kHz mono int16).
+    Without `voice` the system voice reads the text."""
     aiff = path.with_suffix(".aiff")
-    subprocess.run(["say", "-o", str(aiff), text], check=True)
+    voice_args = ["-v", voice] if voice else []
+    subprocess.run(["say", *voice_args, "-o", str(aiff), text], check=True)
     subprocess.run(
         ["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", str(aiff), str(path)],
         check=True,
@@ -56,6 +60,22 @@ def test_wav_end_to_end_then_summarize(tmp_path: Path, monkeypatch):
     assert cli.main(["summarize", str(meeting_dir)]) == 0
     summary = (meeting_dir / "summary.md").read_text()
     assert "## Summary" in summary and "## Action items" in summary
+
+
+@needs_keys
+def test_korean_wav_is_recognised_and_translated(tmp_path: Path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MEETING_ASSIST_CONFIG", str(tmp_path / "no-config.toml"))
+    wav = tmp_path / "speech.wav"
+    make_speech_wav(wav, "안녕하세요. 오늘 회의를 시작하겠습니다.", voice="Yuna")
+    out = tmp_path / "m"
+    args = ["listen", "--wav", str(wav), "--languages", "ko", "--out", str(out)]
+    assert cli.main(args) == 0
+    meeting_dir = next(out.iterdir())
+    lines = [json.loads(x) for x in (meeting_dir / "transcript.jsonl").read_text().splitlines()]
+    text = " ".join(r["text"] for r in lines if r["type"] == "turn")
+    assert any("가" <= ch <= "힣" for ch in text), f"expected Hangul, got {text!r}"
+    assert any(r["type"] == "translation" and r["error"] is None for r in lines)
 
 
 @needs_keys
