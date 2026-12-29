@@ -177,9 +177,10 @@ skips translation is decided from its text: the recogniser's per-turn
 language label is stored but not trusted, because in testing it marked
 plain English turns as `zh`.
 
-Speaker labels shown live are provisional. AssemblyAI sends corrected
-labels when the session ends; `transcript.md` is rewritten with them on
-exit, and `transcript.jsonl` keeps the corrections as `revision` records.
+Speaker labels shown live are provisional. AssemblyAI can send corrected
+labels when the session ends. If it does, `transcript.md` is rewritten with
+them on exit, and `transcript.jsonl` keeps the corrections as `revision`
+records.
 
 Press Ctrl-C to stop. The exit code is 0 normally, 1 for a configuration or
 setup problem, and 2 when the connection to AssemblyAI could not be
@@ -209,8 +210,8 @@ Reads `transcript.jsonl` and `meeting.md`, asks the LLM for minutes, and
 writes `summary.md` with a `## Summary` section and an `## Action items`
 section in the target language. It only runs when you ask; `listen` never
 calls it. Pass `--force` to replace an existing `summary.md`, `--model` to
-use a different model than the default, `--target` for a different
-language.
+use a different model than the default (for example
+`--model claude-sonnet-5-6`), `--target` for a different language.
 
 ## Reply suggestions with Claude Code
 
@@ -241,8 +242,13 @@ system audio only.
 
 AssemblyAI bills connection time. At its December 2026 list prices that is
 $0.42 per hour with speaker labels, or $0.47 when a context file's heading
-is sent as a prompt; keyterms are included. Translation with Claude Haiku is
-roughly $0.3 to $0.6 per hour. Start the tool when the meeting starts and
+is sent as a prompt; keyterms are included. 
+
+In a December 2026 test without a context file, translating a turn cost
+about $0.0001 with Claude Haiku 5.5 and $0.002 with Claude Sonnet 5.6. The
+context file is sent with every turn, so a long one raises that.
+
+Start the tool when the meeting starts and
 stop it when it ends.
 
 ## Roadmap

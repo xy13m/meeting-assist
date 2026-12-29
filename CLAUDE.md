@@ -90,6 +90,10 @@ Edit the skill there only.
 - `summarize` never runs on its own at the end of `listen`.
 - Unit tests must not touch the network. Anything that does is marked
   `integration` and excluded by default.
+- `max_tokens` in `LLM.complete` is the room for the reply. Claude models
+  that think first count thinking against it, so `llm/anthropic.py` adds
+  `THINKING_ROOM` and asks for low effort. A refusal or a reply without
+  text raises `LLMError`; it must never be stored as a translation.
 - The default model is `claude-haiku-5-5`, chosen for latency. Changing a
   default is a product decision, not a refactor.
 
