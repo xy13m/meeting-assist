@@ -242,7 +242,7 @@ system audio only.
 
 AssemblyAI bills connection time. At its December 2026 list prices that is
 $0.42 per hour with speaker labels, or $0.47 when a context file's heading
-is sent as a prompt; keyterms are included. 
+is sent as a prompt; keyterms are included.
 
 In a December 2026 test without a context file, translating a turn cost
 about $0.0001 with Claude Haiku 5.5 and $0.002 with Claude Sonnet 5.6. The
