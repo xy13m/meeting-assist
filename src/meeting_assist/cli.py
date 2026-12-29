@@ -39,7 +39,7 @@ def parse_languages(value: str) -> tuple[str, ...]:
 
 
 def _add_model_and_target(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", help="LLM model, e.g. claude-haiku-4-5 or gpt-4.1-mini")
+    p.add_argument("--model", help="LLM model, e.g. claude-haiku-5-5 or gpt-4.1-mini")
     p.add_argument("--target", metavar="CODE", help="translation target language, e.g. zh-TW")
 
 

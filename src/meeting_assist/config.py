@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 DEFAULT_CONFIG_PATH = Path("~/.config/meeting-assist/config.toml")
 
 DEFAULTS: dict[str, str] = {
-    "model": "claude-haiku-4-5",
+    "model": "claude-haiku-5-5",
     "target": "zh-TW",
     "device": "BlackHole",
     "out": "meetings",

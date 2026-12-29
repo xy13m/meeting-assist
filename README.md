@@ -99,7 +99,7 @@ Settings come from four places. Later ones override earlier ones.
    openai = "..."
 
    [defaults]
-   model = "claude-haiku-4-5"
+   model = "claude-haiku-5-5"
    target = "zh-TW"
    device = "BlackHole"
    mic = ""
@@ -113,7 +113,7 @@ Settings come from four places. Later ones override earlier ones.
    `MEETING_ASSIST_DEVICE`, `MEETING_ASSIST_MIC`, `MEETING_ASSIST_OUT`.
 4. Command-line flags: `--model`, `--target`, `--device`, `--out`.
 
-Built-in defaults: model `claude-haiku-4-5`, target `zh-TW`, device
+Built-in defaults: model `claude-haiku-5-5`, target `zh-TW`, device
 `BlackHole`, output directory `meetings/` under the current directory.
 `MEETING_ASSIST_CONFIG` points at a different config file.
 

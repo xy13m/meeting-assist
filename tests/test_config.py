@@ -19,7 +19,7 @@ def test_defaults_when_nothing_is_configured(tmp_path: Path):
     s = load(tmp_path)
     assert s == Settings(
         keys=Keys(assemblyai=None, anthropic=None, openai=None),
-        model="claude-haiku-4-5",
+        model="claude-haiku-5-5",
         target="zh-TW",
         device="BlackHole",
         out=Path("meetings"),
@@ -83,7 +83,7 @@ def test_unknown_config_keys_are_ignored_with_a_warning(tmp_path: Path, caplog):
     (tmp_path / "config.toml").write_text('[defaults]\nmodle = "typo"\n[other]\nx = 1\n')
     with caplog.at_level(logging.WARNING):
         s = load(tmp_path)
-    assert s.model == "claude-haiku-4-5"
+    assert s.model == "claude-haiku-5-5"
     assert "modle" in caplog.text
     assert "other" in caplog.text
 

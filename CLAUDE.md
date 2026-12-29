@@ -90,7 +90,7 @@ Edit the skill there only.
 - `summarize` never runs on its own at the end of `listen`.
 - Unit tests must not touch the network. Anything that does is marked
   `integration` and excluded by default.
-- The default model is `claude-haiku-4-5`, chosen for latency. Changing a
+- The default model is `claude-haiku-5-5`, chosen for latency. Changing a
   default is a product decision, not a refactor.
 
 ## transcript.jsonl: the contract with the skill
