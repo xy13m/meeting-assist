@@ -52,6 +52,17 @@ there while still hearing it yourself:
 While a Multi-Output Device is the system output, the keyboard volume keys
 do nothing. Selecting it only inside the meeting app avoids that.
 
+### Google Meet
+
+Meet needs no separate integration: the tool records whatever is played
+into BlackHole. In Chrome, click the arrow next to the microphone icon
+during the meeting and pick the Multi-Output Device as the speaker. If your
+browser lists only the system default speaker, as some Firefox versions do,
+set the Multi-Output Device as the system output instead.
+
+Speakers are labelled `A`, `B`, and so on. Participant names are not read
+from Meet.
+
 ### Your microphone
 
 By default only the meeting audio is captured. Add `--mic` to transcribe
