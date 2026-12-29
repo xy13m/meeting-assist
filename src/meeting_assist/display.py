@@ -15,7 +15,7 @@ from meeting_assist.transcript import time_order
 
 PALETTE = ["cyan", "green", "magenta", "yellow", "blue", "red"]
 ME_STYLE = "bold white"
-UNKNOWN = {"?", "PENDING"}
+UNKNOWN = {"?", "PENDING", "UNKNOWN"}
 INDENT = " " * 10
 
 

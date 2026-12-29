@@ -24,8 +24,9 @@ def test_render_turn_with_and_without_translation():
 
 
 def test_unknown_speaker_labels_render_as_question_mark():
-    turn = FinalTurn(0, "PENDING", "Hi.", T0, T0)
-    assert render_turn(turn, None, "dim", awaiting=False).plain == "10:00:00  ?  Hi."
+    for label in ("PENDING", "UNKNOWN"):
+        turn = FinalTurn(0, label, "Hi.", T0, T0)
+        assert render_turn(turn, None, "dim", awaiting=False).plain == "10:00:00  ?  Hi."
 
 
 def test_speaker_styles_assigned_in_order_of_appearance():
@@ -34,6 +35,7 @@ def test_speaker_styles_assigned_in_order_of_appearance():
     assert d.speaker_style("A") == "green"
     assert d.speaker_style("B") == "cyan"
     assert d.speaker_style("PENDING") == "dim"
+    assert d.speaker_style("UNKNOWN") == "dim"
     assert d.speaker_style("?") == "dim"
 
 
