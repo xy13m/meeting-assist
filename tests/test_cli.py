@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from assemblyai.streaming.v3 import StreamingError, StreamingEvents
 
-from meeting_assist import cli
+from meeting_assist import __version__, cli
 from meeting_assist.audio import DeviceNotFound
 from meeting_assist.stt.assemblyai import AssemblyAITranscriber
 from tests.conftest import FakeLLM, write_wav
@@ -98,7 +98,7 @@ def test_version_flag(capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main(["--version"])
     assert exc.value.code == 0
-    assert "meeting-assist 0.1.0" in capsys.readouterr().out
+    assert f"meeting-assist {__version__}" in capsys.readouterr().out
 
 
 def test_listen_requires_assemblyai_key(env, monkeypatch, capsys):
