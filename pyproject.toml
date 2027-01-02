@@ -1,6 +1,6 @@
 [project]
 name = "meeting-assist"
-version = "0.2.0"
+version = "0.3.0"
 description = "Live meeting transcription and translation in the terminal, with a skill for Claude Code and Codex that suggests what to say next"
 readme = "README.md"
 license = "MIT"
