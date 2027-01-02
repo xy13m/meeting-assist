@@ -4,10 +4,11 @@ from pathlib import Path
 import pytest
 from assemblyai.streaming.v3 import StreamingError, StreamingEvents
 
-from meeting_assist import __version__, cli
+from meeting_assist import __version__, cli, transcript
 from meeting_assist.audio import DeviceNotFound
+from meeting_assist.events import FinalTurn
 from meeting_assist.stt.assemblyai import AssemblyAITranscriber
-from tests.conftest import FakeLLM, write_wav
+from tests.conftest import T0, FakeLLM, write_wav
 from tests.stt.fakes import FakeClient
 
 
@@ -415,3 +416,53 @@ def test_install_skill_defaults_to_the_user_skills_dir(env, monkeypatch):
     monkeypatch.setenv("HOME", str(home))
     assert cli.main(["install-skill"]) == 0
     assert (home / ".claude" / "skills" / "meeting-assist" / "SKILL.md").is_file()
+
+
+def test_install_skill_for_codex_goes_to_the_shared_agents_dir(env, monkeypatch):
+    home = env / "home"
+    monkeypatch.setenv("HOME", str(home))
+    assert cli.main(["install-skill", "--codex"]) == 0
+    assert (home / ".agents" / "skills" / "meeting-assist" / "SKILL.md").is_file()
+    assert not (home / ".claude").exists()
+
+
+def test_install_skill_rejects_codex_together_with_dest():
+    with pytest.raises(SystemExit):
+        cli.parse_args(["install-skill", "--codex", "--dest", "x"])
+
+
+# -- wait-turns ----------------------------------------------------------------
+
+
+def write_turns(meeting_dir: Path, count: int) -> None:
+    meeting_dir.mkdir()
+    records = [transcript.meta_record(T0, "zh-TW", ["en"])]
+    records += [transcript.turn_record(FinalTurn(i, "A", f"第{i}句", T0, T0)) for i in range(count)]
+    (meeting_dir / "transcript.jsonl").write_text(
+        "".join(map(transcript.encode, records)), encoding="utf-8"
+    )
+
+
+def test_wait_turns_prints_new_turns_and_the_next_cursor(env, capsys):
+    write_turns(env / "m", 3)
+    assert cli.main(["wait-turns", str(env / "m"), "--after", "1"]) == 0
+    *turns, last = capsys.readouterr().out.splitlines()
+    assert [json.loads(line)["text"] for line in turns] == ["第1句", "第2句"]
+    assert last == "next: --after 3"
+
+
+def test_wait_turns_without_a_cursor_shows_recent_turns_and_returns(env, capsys):
+    write_turns(env / "m", 0)
+    assert cli.main(["wait-turns", str(env / "m")]) == 0
+    assert capsys.readouterr().out == "next: --after 0\n"
+
+
+def test_wait_turns_reports_a_missing_transcript(env, capsys):
+    assert cli.main(["wait-turns", str(env)]) == 1
+    assert "no transcript.jsonl" in capsys.readouterr().err
+
+
+def test_wait_turns_reports_a_cursor_past_the_end(env, capsys):
+    write_turns(env / "m", 1)
+    assert cli.main(["wait-turns", str(env / "m"), "--after", "9"]) == 1
+    assert "--after 9" in capsys.readouterr().err

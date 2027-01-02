@@ -1,4 +1,4 @@
-"""The Claude Code skill shipped with the package."""
+"""The Claude Code and Codex skill shipped with the package."""
 
 from __future__ import annotations
 

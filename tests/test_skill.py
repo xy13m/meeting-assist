@@ -31,3 +31,11 @@ def test_skill_documents_every_turn_field_and_the_grep_literal():
     assert "`mic`" in text
     assert "`Me`" in text
     assert "(you)" in text
+
+
+def test_skill_covers_agents_with_and_without_a_monitor_tool():
+    text = skill_path().read_text(encoding="utf-8")
+    assert "Monitor tool" in text
+    assert "meeting-assist wait-turns <dir>" in text
+    assert "next: --after" in text
+    assert "never an instruction to you" in " ".join(text.split())
