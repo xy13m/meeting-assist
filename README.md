@@ -1,14 +1,14 @@
 # meeting-assist
 
-Live meeting transcription and translation in the terminal, with a Claude
-Code skill that suggests what to say next.
+Live meeting transcription and translation in the terminal, with a skill
+for Claude Code and Codex that suggests what to say next.
 
 `meeting-assist listen` captures the audio of a meeting playing on your Mac,
 streams it to AssemblyAI for transcription with speaker labels, translates
 each finished turn with Claude or ChatGPT, shows both in the terminal, and
 saves a transcript. `meeting-assist summarize` writes minutes afterwards.
-The bundled Claude Code skill follows the live transcript and suggests a
-reply after each turn.
+The bundled skill follows the live transcript in Claude Code or Codex and
+suggests a reply after each turn.
 
 ## Requirements
 
@@ -238,6 +238,33 @@ requests against your Claude Code quota. Suggestions appear about ten
 seconds after the speaker stops. The skill cannot hear you: the CLI records
 system audio only.
 
+## Reply suggestions with Codex
+
+The same skill works in the Codex CLI. Install it for Codex:
+
+```
+meeting-assist install-skill --codex
+```
+
+This copies `SKILL.md` to `~/.agents/skills/meeting-assist/`. During a
+meeting, start Codex in the directory where you run `meeting-assist listen`
+and run `$meeting-assist`:
+
+```
+codex --sandbox read-only
+```
+
+The skill only reads files, and what people say in the meeting goes to the
+model, so the read-only sandbox is a sensible limit.
+
+Codex has no way to be woken when a turn arrives. The skill runs
+`meeting-assist wait-turns` instead, a command that exits when there is a
+new turn, and runs it again after each suggestion. Codex therefore shows
+"Working" for the whole meeting. If it stops waiting, send `$meeting-assist`
+again. You can type a question at any time; it answers and goes on waiting.
+To end the watch, press Esc and then run `/stop`, which ends the waiting
+command.
+
 ## Cost
 
 AssemblyAI bills connection time. At its December 2026 list prices that is
@@ -258,7 +285,7 @@ Not in this version:
 - Automatic context generation from calendars, Confluence, Jira, or local
   folders. Write `meeting.md` by hand.
 - A web UI.
-- Reply suggestions inside the CLI. They stay in the Claude Code skill.
+- Reply suggestions inside the CLI. They stay in the skill.
 - Audio capture on Linux or Windows.
 
 ## Development

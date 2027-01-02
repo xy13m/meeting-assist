@@ -6,7 +6,7 @@ Invariants for changing meeting-assist. README.md explains setup and use.
 
 ```
 src/meeting_assist/
-  cli.py          listen / summarize / install-skill
+  cli.py          listen / summarize / wait-turns / install-skill
   config.py       defaults < config.toml < .env < environment < flags
   events.py       the only types stages exchange
   pipeline.py     routes events; depends on protocols only
@@ -17,10 +17,11 @@ src/meeting_assist/
   language.py     TargetLanguage policy; the only importer of opencc
   transcript.py   jsonl record shapes, reader, Markdown block
   store.py        per-meeting files
+  follow.py       waits for new turns; behind `wait-turns`
   translator.py   ordered single worker
   summarizer.py   summary.md
   display.py      rich terminal output
-  skill/SKILL.md  the Claude Code skill shipped in the wheel
+  skill/SKILL.md  the Claude Code and Codex skill shipped in the wheel
 ```
 
 `.claude/skills/meeting-assist` is a symlink to `src/meeting_assist/skill`.
@@ -87,6 +88,11 @@ Edit the skill there only.
   time: never leave a session open while idle.
 - `listen` opens the audio source before it creates the meeting directory,
   so a missing device leaves nothing behind.
+- `wait-turns` is how Codex follows a meeting: it has no Monitor tool, so
+  the skill blocks on this command and runs it again with the cursor from
+  its last line, `next: --after N`. N counts turn records in file order; it
+  is not a `turn_order`. A line still being written is not counted. The
+  skill quotes the command and that last line, so change them together.
 - `summarize` never runs on its own at the end of `listen`.
 - Unit tests must not touch the network. Anything that does is marked
   `integration` and excluded by default.

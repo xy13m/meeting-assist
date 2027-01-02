@@ -1,7 +1,7 @@
 """The transcript.jsonl record format and the Markdown rendering of turns.
 
-This is the contract with the Claude Code skill, which greps the file for
-the literal `"type": "turn"`: records are encoded with json.dumps defaults
+This is the contract with the packaged skill, which greps the file for the
+literal `"type": "turn"`: records are encoded with json.dumps defaults
 (a space after each colon). Changing a record shape means updating
 `skill/SKILL.md` and CLAUDE.md as well.
 """

@@ -1,4 +1,4 @@
-"""Command-line entry point: listen, summarize, install-skill."""
+"""Command-line entry point: listen, summarize, wait-turns, install-skill."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from meeting_assist import __version__
 from meeting_assist.audio import MIC_HINT, AudioSource, DeviceNotFound, DeviceSource, FileSource
 from meeting_assist.config import ConfigError, Settings, load_settings
 from meeting_assist.context import MeetingContext, derive_keyterms, load_context
+from meeting_assist.follow import CursorError, recent_turns, wait_for_turns
 from meeting_assist.language import for_code
 from meeting_assist.llm import LLM, LLMError, UnknownModelError, create_llm
 from meeting_assist.logging_setup import file_logging
@@ -25,6 +26,8 @@ from meeting_assist.stt import DEFAULT_LANGUAGES, create_transcriber
 from meeting_assist.summarizer import EmptyTranscript, summarize
 
 log = logging.getLogger(__name__)
+
+RECENT_TURNS = 20
 
 
 class UsageError(Exception):
@@ -85,8 +88,24 @@ def build_parser() -> argparse.ArgumentParser:
     _add_model_and_target(summ)
     summ.add_argument("--force", action="store_true", help="overwrite an existing summary.md")
 
-    skill = sub.add_parser("install-skill", help="install the Claude Code skill")
-    skill.add_argument("--dest", type=Path, help="skills directory (default: ~/.claude/skills)")
+    wait = sub.add_parser(
+        "wait-turns", help="print new transcript turns, waiting for one (used by the skill)"
+    )
+    wait.add_argument("meeting_dir", type=Path, help="meeting directory written by listen")
+    wait.add_argument(
+        "--after",
+        type=int,
+        metavar="N",
+        help="wait until there are more than N turns and print the new ones "
+        f"(default: print the last {RECENT_TURNS} turns without waiting)",
+    )
+
+    skill = sub.add_parser("install-skill", help="install the Claude Code or Codex skill")
+    where = skill.add_mutually_exclusive_group()
+    where.add_argument("--dest", type=Path, help="skills directory (default: ~/.claude/skills)")
+    where.add_argument(
+        "--codex", action="store_true", help="install for Codex, into ~/.agents/skills"
+    )
     skill.add_argument("--force", action="store_true", help="overwrite an installed skill")
     return p
 
@@ -220,13 +239,37 @@ def run_summarize(args: argparse.Namespace) -> int:
     return 0
 
 
+# -- wait-turns ----------------------------------------------------------------
+
+
+def run_wait_turns(args: argparse.Namespace) -> int:
+    path: Path = args.meeting_dir / "transcript.jsonl"
+    if not path.is_file():
+        raise UsageError(f"no transcript.jsonl in {args.meeting_dir}")
+    try:
+        if args.after is None:
+            lines, cursor = recent_turns(path, RECENT_TURNS)
+        else:
+            lines, cursor = wait_for_turns(path, args.after)
+    except CursorError as exc:
+        raise UsageError(f"--after {args.after} is too high: {exc}") from exc
+    except KeyboardInterrupt:
+        return 130
+    for line in lines:
+        print(line)
+    print(f"next: --after {cursor}")
+    return 0
+
+
 # -- install-skill -------------------------------------------------------------
 
 DEFAULT_SKILLS_DIR = Path("~/.claude/skills")
+CODEX_SKILLS_DIR = Path("~/.agents/skills")
 
 
 def run_install_skill(args: argparse.Namespace) -> int:
-    dest_dir: Path = (args.dest or DEFAULT_SKILLS_DIR).expanduser() / SKILL_NAME
+    default = CODEX_SKILLS_DIR if args.codex else DEFAULT_SKILLS_DIR
+    dest_dir: Path = (args.dest or default).expanduser() / SKILL_NAME
     target = dest_dir / "SKILL.md"
     if target.exists() and not args.force:
         raise UsageError(f"{target} already exists; pass --force to overwrite it")
@@ -238,7 +281,12 @@ def run_install_skill(args: argparse.Namespace) -> int:
 
 # -- entry point ---------------------------------------------------------------
 
-COMMANDS = {"listen": run_listen, "summarize": run_summarize, "install-skill": run_install_skill}
+COMMANDS = {
+    "listen": run_listen,
+    "summarize": run_summarize,
+    "wait-turns": run_wait_turns,
+    "install-skill": run_install_skill,
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
